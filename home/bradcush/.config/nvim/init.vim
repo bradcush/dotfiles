@@ -176,7 +176,7 @@ let g:loaded_nvim_dir_plugin = 1
 " Highlight yanked contents
 augroup highlight_yank
     autocmd!
-    autocmd TextYankPost * silent! lua vim.highlight.on_yank()
+    autocmd TextYankPost * silent! lua vim.hl.hl_op()
 augroup END
 
 " Disable Perl provider and warning

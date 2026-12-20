@@ -313,3 +313,6 @@ sudo pacman -S age
 # Install Rust binaries w/o building source
 # https://github.com/cargo-bins/cargo-binstall
 curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash
+
+# Needed to build parsers, :TSInstall latex
+sudo pacman -S tree-sitter-cli

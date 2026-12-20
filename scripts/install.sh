@@ -303,3 +303,13 @@ npm install -g @nomicfoundation/solidity-language-server
 curl -fsSL https://claude.ai/install.sh | bash
 npm install -g @openai/codex
 npm install -g @google/gemini-cli
+
+# Pi is a minimal agent harness
+curl -fsSL https://pi.dev/install.sh | sh
+
+# For age encrypted files
+sudo pacman -S age
+
+# Install Rust binaries w/o building source
+# https://github.com/cargo-bins/cargo-binstall
+curl -L --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/cargo-bins/cargo-binstall/main/install-from-binstall-release.sh | bash

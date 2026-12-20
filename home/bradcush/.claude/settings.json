@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/home/bradcush/Documents/repos/notes"
+    ]
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
+  "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    }
+  },
+  "tui": "fullscreen",
+  "editorMode": "vim",
+  "switchModelsOnFlag": false
+}

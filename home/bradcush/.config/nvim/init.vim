@@ -169,6 +169,8 @@ set splitbelow splitright " New split windows to the bottom/right
 
 " netrw options for viewing
 let g:netrw_liststyle = 4 "Show contents of current folder
+" Built-in dir browser hijacks netrw, breaking vinegar
+let g:loaded_nvim_dir_plugin = 1
 
 " Highlight yanked contents
 augroup highlight_yank

@@ -74,7 +74,7 @@ vim.keymap.set('n', '<leader>do', open_float_diagnostics, opts)
 
 local on_attach = function(_, bufnr)
     -- ~/.local/nvim/lsp.log for debug logs
-    vim.lsp.set_log_level('debug')
+    vim.lsp.log.set_level('debug')
 
     -- Mappings specific to buffers
     local bufopts = {noremap = true, silent = true, buffer = bufnr}
@@ -132,13 +132,23 @@ for _, group in ipairs(vim.fn.getcompletion('@lsp', 'highlight')) do
     vim.api.nvim_set_hl(0, group, {})
 end
 
-local nvim_lsp = require('lspconfig')
--- Capabilities for language server setup
-local capabilities = require('cmp_nvim_lsp').default_capabilities()
+-- Capabilities for every language server
+vim.lsp.config('*', {
+    capabilities = require('cmp_nvim_lsp').default_capabilities()
+})
 
--- Use a loop to conveniently setup defined servers and map
--- buffer local keybindings when the language server attaches
-local servers = {
+-- Map buffer local keybindings when any language server attaches
+vim.api.nvim_create_autocmd('LspAttach', {
+    callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client then
+            on_attach(client, args.buf)
+        end
+    end
+})
+
+-- Servers using default configs from nvim-lspconfig
+vim.lsp.enable({
     'bashls',
     'clangd',
     'cssls',
@@ -152,10 +162,7 @@ local servers = {
     'ts_ls',
     'vimls',
     'yamlls'
-}
-for _, lsp in ipairs(servers) do
-    nvim_lsp[lsp].setup {on_attach = on_attach, capabilities = capabilities}
-end
+})
 
 -- Rust LSP with all features,
 -- set custom config/enable
@@ -173,20 +180,7 @@ vim.lsp.config('rust_analyzer', {
         }
     }
 })
-vim.lsp.enable('rust_analyzer');
-
--- Attach when when using config/enable
-vim.api.nvim_create_autocmd('LspAttach', {
-    callback = function(args)
-        local client = vim.lsp.get_client_by_id(args.data.client_id)
-        if not client then
-            return
-        end
-        if client.name == 'rust_analyzer' then
-            on_attach(args.buf)
-        end
-    end
-})
+vim.lsp.enable('rust_analyzer')
 
 -- Overriding how diagnostics are published
 vim.diagnostic.config({
@@ -227,8 +221,7 @@ vim.diagnostic.config({
 -- end
 
 -- Lua language server custom setup
-nvim_lsp['lua_ls'].setup {
-    on_attach = on_attach,
+vim.lsp.config('lua_ls', {
     settings = {
         Lua = {
             runtime = {version = 'LuaJIT'},
@@ -246,12 +239,12 @@ nvim_lsp['lua_ls'].setup {
             hint = {enable = true}
         }
     }
-}
+})
+vim.lsp.enable('lua_ls')
 
 -- Custom configuration for latex for linting and formatting
 -- Supports building but using "vim-latex-live-preview" preferred
-nvim_lsp['texlab'].setup {
-    on_attach = on_attach,
+vim.lsp.config('texlab', {
     settings = {
         texlab = {
             build = {args = {'%f'}, executable = 'tectonic', onSave = true},
@@ -261,11 +254,11 @@ nvim_lsp['texlab'].setup {
             latexindent = {modifyLineBreaks = true}
         }
     }
-}
+})
+vim.lsp.enable('texlab')
 
 -- Custom language server setup
-nvim_lsp['efm'].setup {
-    on_attach = on_attach,
+vim.lsp.config('efm', {
     init_options = {documentFormatting = true},
     -- Listing filetypes explicitly as to not conflict with
     -- other language servers that provide formatting
@@ -283,13 +276,13 @@ nvim_lsp['efm'].setup {
         'typescriptreact',
         'typescript.tsx'
     }
-}
+})
+vim.lsp.enable('efm')
 
 -- Set paths for arduino language server command
 local arduino_binary = '/Users/bcushing/go/bin/arduino-language-server'
 local arduino_config = '/Users/bcushing/Library/Arduino15/arduino-cli.yaml'
-nvim_lsp['arduino_language_server'].setup({
-    on_attach = on_attach,
+vim.lsp.config('arduino_language_server', {
     -- Some flags like clangd and cli should be optional according to
     -- documentation but are required to run the language server. The Fully
     -- Qualified Board Name (FQBN) also needs to be set, which can be hardcoded
@@ -304,12 +297,13 @@ nvim_lsp['arduino_language_server'].setup({
         'arduino-cli'
     }
 })
+vim.lsp.enable('arduino_language_server')
 
 -- Setup HLS for related filetypes
-nvim_lsp['hls'].setup({
-    on_attach = on_attach,
+vim.lsp.config('hls', {
     filetypes = {'haskell', 'lhaskell', 'cabal'}
 })
+vim.lsp.enable('hls')
 
 -- Trouble pretty lists setup
 require('trouble').setup({
